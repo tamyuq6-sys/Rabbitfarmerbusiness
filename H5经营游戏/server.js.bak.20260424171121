@@ -1,0 +1,81 @@
+const express = require('express');
+const cors = require('cors');
+const dotenv = require('dotenv');
+const path = require('path');
+const axios = require('axios');
+
+// 加载环境变量
+dotenv.config();
+
+const app = express();
+const PORT = 80;
+
+// 中间件
+app.use(cors());
+app.use(express.json());
+
+// 静态文件服务
+app.use(express.static(path.join(__dirname, '.'), { index: 'index.html' }));
+
+// API接口
+
+// 提供Coze AI配置信息
+app.get('/api/coze-config', (req, res) => {
+  res.json({
+    token: process.env.COZE_API_TOKEN,
+    projectId: process.env.COZE_PROJECT_ID
+  });
+});
+
+// 处理AI评论请求
+app.post('/api/ai-comment', async (req, res) => {
+  try {
+    const { content } = req.body;
+    
+    if (!content) {
+      return res.status(400).json({ error: '缺少 content 参数' });
+    }
+
+    // 调用火山引擎 Ark API
+    const response = await axios.post(
+      'https://ark.cn-beijing.volces.com/api/v3/responses',
+      {
+        model: 'deepseek-v3-2-251201',
+        input: [
+          {
+            role: 'system',
+            content: '你是一位专业的内容点评助手，请对用户提交的内容进行点评，给出建设性的反馈和建议。'
+          },
+          {
+            role: 'user',
+            content: content
+          }
+        ]
+      },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${process.env.ARK_API_KEY || 'd4674cce-257c-4db5-a925-a418175576d1'}`
+        },
+        timeout: 60000
+      }
+    );
+
+    // 返回 Ark API 的响应
+    res.json(response.data);
+  } catch (error) {
+    console.error('AI评论处理错误:', error.message);
+    if (error.response) {
+      console.error('API 响应错误:', error.response.data);
+    }
+    res.status(500).json({ 
+      error: '服务器内部错误',
+      message: error.message 
+    });
+  }
+});
+
+// 启动服务器
+app.listen(PORT, () => {
+  console.log(`服务器运行在 http://localhost:${PORT}`);
+});

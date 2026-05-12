@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>兔小果助农经营挑战</title>
+  <link rel="stylesheet" href="./src/css/styles.css">
+</head>
+<body>
+  <div class="stage">
+  <div class="orchard-bg" id="orchard-bg">
+    <div class="layer sky"></div>
+    <div class="layer hills"></div>
+    <div class="layer trees"></div>
+    <div class="layer foreground"></div>
+    
+    <i class="apple a1"></i><i class="apple a2"></i><i class="apple a3"></i><i class="apple a4"></i>
+  </div>
+  <button class="audio-toggle" id="audio-toggle" onclick="toggleAudio()">🔈 音效关</button>
+  <button class="coze-ai-btn" id="coze-ai-btn" onclick="openCozeAI()">🤖</button>
+  <div class="coze-ai-dialog" id="coze-ai-dialog">
+    <div class="coze-ai-dialog-content">
+      <div class="coze-ai-dialog-header">
+        <h3>🤖 AI 助手</h3>
+        <button class="coze-ai-close-btn" onclick="closeCozeAI()">✕</button>
+      </div>
+      <div class="coze-ai-iframe-container">
+        <iframe id="coze-web-sdk" src="https://sdk.coze.site"></iframe>
+      </div>
+    </div>
+  </div>
+  <div class="game-toast" id="game-toast" role="status"></div>
+  <div class="app" id="app">
+    <section id="start" class="screen active">
+      <div class="title-wood">
+        <h1>兔小果<br>助农经营挑战</h1>
+        <p>用一次函数，帮果农把苹果卖出去！</p>
+      </div>
+      <div class="hero">
+        <img id="rabbit-start" alt="兔小果" />
+        <img id="squirrel-start" alt="松鼠伙伴" />
+      </div>
+      
+      <div class="character-card" id="character-card" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(255, 252, 245, 0.95); border: 3px solid #e0c49a; border-radius: 20px; padding: 20px; max-width: 80%; text-align: center; z-index: 15; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);">
+        <h2 style="margin-top: 0; color: #7a4a22;">🎓 经营顾问</h2>
+        <p style="font-size: 16px; line-height: 1.5; color: #4a3320;">你是一位专业的经营顾问，被邀请来帮助兔小果和松鼠伙伴解决果园的经营问题。</p>
+        <p style="font-size: 16px; line-height: 1.5; color: #4a3320;">你的职责是：通过合理的定价、包装、渠道和营销决策，帮助果园盈利并提高口碑。</p>
+        <p style="font-size: 14px; color: #7a4f28; margin-top: 15px;">点击屏幕开始你的顾问之旅！</p>
+      </div>
+      
+      <div class="speech-bubble rabbit-bubble" id="rabbit-bubble" style="position: absolute; top: 20%; right: 28%; background: white; border-radius: 16px; padding: 12px 16px; box-shadow: 0 4px 10px rgba(0,0,0,.12); max-width: 200px; z-index: 10; opacity: 0; pointer-events: none; display: block;">
+        <p style="margin: 0; font-weight: 700; color: #3b2a1f;">请你用一次函数 y = kx + b，帮我们度过难关！</p>
+        <div style="position: absolute; bottom: -8px; right: 20px; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 8px solid white;"></div>
+      </div>
+      
+      <div class="speech-bubble squirrel-bubble" id="squirrel-bubble" style="position: absolute; top: 20%; left: 28%; background: white; border-radius: 16px; padding: 12px 16px; box-shadow: 0 4px 10px rgba(0,0,0,.12); max-width: 200px; z-index: 10; opacity: 0; pointer-events: none; display: block;">
+        <p style="margin: 0; font-weight: 700; color: #3b2a1f;">最近订单变少了，我们真的赚钱吗？</p>
+        <div style="position: absolute; bottom: -8px; left: 20px; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 8px solid white;"></div>
+      </div>
+      
+      <div class="start-actions" id="start-actions" style="opacity: 0; pointer-events: none;">
+        <button class="sub-btn" onclick="goto('rules')">📖 完整规则（必读）</button>
+        <button class="main-btn" onclick="goto('rules')">开始经营</button>
+      </div>
+    </section>
+
+    <section id="rules" class="screen rules-screen">
+      <div class="title-wood"><h1 style="font-size:22px;">游戏规则</h1><p>开摊前请先看懂，助农不迷路</p></div>
+      <div class="rules-intro" style="position: relative; width: 100%; height: 70vh; overflow: hidden; border-radius: 14px; background: rgba(255, 252, 245, 0.95); border: 2px solid #e0c49a; box-shadow: 0 8px 16px rgba(89, 61, 30, 0.16); margin-top: 10px;">
+        <div class="level-layout" style="height: 100%;">
+          <div class="chart-panel" style="position: relative;">
+            <div class="bubble small" id="event-text-sim" style="margin-bottom: 8px;">市场氛围：周末集市开张，游客扎堆但特别比价。</div>
+            <div class="twist-tag" id="twist-tag-sim" style="display: block;">⚡ 突发状况：研学团路过，多订 6 箱！（销量+6）</div>
+            <div class="chart-scale-container">
+              <div class="chart-section">
+                <div class="chart-head">
+                  <span class="chart-head-title">🍎 利润曲线</span>
+                  <span class="chart-head-sub" id="chart-formula-sim">y = 0.5x − 210</span>
+                </div>
+                <div class="chart-canvas-wrap" id="chart-canvas-wrap-sim" style="height: 200px; background: linear-gradient(180deg, #fffcf5, #fff4e0); border: 2px solid #d4b88a;">
+                  <div style="width: 100%; height: 100%; position: relative;">
+                    <div style="position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: #9fce7d; z-index: 1;"></div>
+                    <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0;">
+                      <svg width="100%" height="100%" viewBox="0 0 400 240">
+                        <line x1="40" y1="200" x2="380" y2="200" stroke="#d9c9ac" stroke-width="1" />
+                        <line x1="40" y1="200" x2="40" y2="20" stroke="#d9c9ac" stroke-width="1" />
+                        <line x1="40" y1="160" x2="380" y2="80" stroke="#f08a24" stroke-width="2.5" />
+                        <circle cx="280" cy="120" r="4.5" fill="#388e3c" />
+                        <text x="290" y="110" font-size="12" fill="#4a3320">(120,-150)</text>
+                        <circle cx="160" cy="200" r="4.5" fill="#d95757" />
+                        <text x="170" y="190" font-size="12" fill="#4a3320">x₀=420</text>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="kpi" id="kpi-sim">
+              <div class="cell" data-intro="k值代表边际利润，即每多卖1单的利润"><span>k</span><span class="v">0.5</span></div>
+              <div class="cell" data-intro="b值代表固定成本，包括摊位、运输等费用"><span>b</span><span class="v">210</span></div>
+              <div class="cell" data-intro="x₀是盈亏平衡点，销量需要达到这个值才开始盈利"><span>x₀</span><span class="v">420</span></div>
+              <div class="cell" data-intro="x代表预测销量，由多种因素共同决定"><span>销量 x</span><span class="v">120</span></div>
+              <div class="cell" data-intro="y代表预估利润，y≥0时盈利"><span>利润 y</span><span class="v danger">-150</span></div>
+              <div class="cell" data-intro="r代表口碑，影响顾客信任度和销量"><span>口碑 r</span><span class="v">60</span></div>
+            </div>
+            <div class="ledger-header">经营台账</div>
+            <div class="ledger-horizontal">
+              <div class="ledger-card" data-intro="预估收入：销量 × 单价">
+                <div class="ledger-label">预估收入</div>
+                <div class="ledger-value">480</div>
+              </div>
+              <div class="ledger-card" data-intro="变动成本：销量 × 单位成本">
+                <div class="ledger-label">变动成本</div>
+                <div class="ledger-value">360</div>
+              </div>
+              <div class="ledger-card" data-intro="总成本：变动成本 + 固定成本">
+                <div class="ledger-label">总成本</div>
+                <div class="ledger-value">630</div>
+              </div>
+            </div>
+          </div>
+          <div class="control-panel" style="position: relative;">
+            <div class="panel">
+              <div class="tab-container">
+                <div class="tab-title active" data-intro="点击切换到苹果种类选择">
+                  <span class="og-ico">🍎</span> 苹果种类
+                </div>
+                <div class="tab-title" data-intro="点击切换到包装策略选择">
+                  <span class="og-ico">📦</span> 包装策略
+                </div>
+                <div class="sales-marketing-btn" data-intro="点击打开销售渠道和营销投入设置">
+                  <span class="sales-icon">📱</span>
+                </div>
+              </div>
+              
+              <div class="tab-content" id="apple-tab-sim">
+                <div class="game-cards" id="price-chips-sim">
+                  <button class="game-card" data-intro="红富士苹果：中价苹果，销量稳定，价格7.0元"><img src="./src/redfushi.png" style="width: 30px; height: 30px; object-fit: contain; margin-bottom: 2px;"><span class="gc-label">红富士</span><span style="font-size: 10px; color: #7a4f28; margin-top: 2px;">¥7.0</span></button>
+                  <button class="game-card active" data-intro="花牛苹果：高价苹果，利润高但销量较少，价格11.0元"><img src="./src/huaniu.png" style="width: 30px; height: 30px; object-fit: contain; margin-bottom: 2px;"><span class="gc-label">花牛</span><span style="font-size: 10px; color: #7a4f28; margin-top: 2px;">¥11.0</span></button>
+                  <button class="game-card" data-intro="维纳斯黄金苹果：premium苹果，利润最高但销量最少，价格13.0元"><img src="./src/gold.png" style="width: 30px; height: 30px; object-fit: contain; margin-bottom: 2px;"><span class="gc-label">维纳斯</span><span style="font-size: 10px; color: #7a4f28; margin-top: 2px;">¥13.0</span></button>
+                  <button class="game-card" data-intro="嘎啦苹果：中低价苹果，销量较好，价格7.0元"><img src="./src/gala.png" style="width: 30px; height: 30px; object-fit: contain; margin-bottom: 2px;"><span class="gc-label">嘎啦</span><span style="font-size: 10px; color: #7a4f28; margin-top: 2px;">¥7.0</span></button>
+                  <button class="game-card" data-intro="国光苹果：低价苹果，销量较高，价格5.0元"><img src="./src/guoguang.png" style="width: 30px; height: 30px; object-fit: contain; margin-bottom: 2px;"><span class="gc-label">国光</span><span style="font-size: 10px; color: #7a4f28; margin-top: 2px;">¥5.0</span></button>
+                  <button class="game-card" data-intro="红星苹果：低价苹果，销量较高，价格4.0元"><img src="./src/redstar.png" style="width: 30px; height: 30px; object-fit: contain; margin-bottom: 2px;"><span class="gc-label">红星</span><span style="font-size: 10px; color: #7a4f28; margin-top: 2px;">¥4.0</span></button>
+                  <button class="game-card" data-intro="青苹果：低价苹果，销量较高，价格3.0元"><img src="./src/cyan.png" style="width: 30px; height: 30px; object-fit: contain; margin-bottom: 2px;"><span class="gc-label">青苹果</span><span style="font-size: 10px; color: #7a4f28; margin-top: 2px;">¥3.0</span></button>
+                </div>
+              </div>
+              <div class="tab-content" id="pack-tab-sim" style="display: none;">
+                <div class="game-cards" id="pack-chips-sim">
+                  <button class="game-card active" data-intro="塑料袋：成本最低，销量加成+0.05"><img src="./src/plasticbag.png" style="width: 30px; height: 30px; object-fit: contain; margin-bottom: 2px;"><span class="gc-label">塑料袋</span></button>
+                  <button class="game-card" data-intro="普通纸盒包装：成本适中，销量加成+0.1"><img src="./src/putong.png" style="width: 30px; height: 30px; object-fit: contain; margin-bottom: 2px;"><span class="gc-label">普通纸盒</span></button>
+                  <button class="game-card" data-intro="精致纸盒包装：成本最高，销量加成+0.2"><img src="./src/jingzhi.png" style="width: 30px; height: 30px; object-fit: contain; margin-bottom: 2px;"><span class="gc-label">精致礼盒</span></button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="scene-container" data-intro="场景可视化：显示当前选择的苹果种类和包装方式">
+              <div class="scene-background">
+                <img src="./src/vision.png" alt="物流传送带场景" class="scene-image">
+                <div class="scene-foreground">
+                  <div class="table">
+                    <div class="table-item" id="scene-apple-sim">
+                      <img src="./src/huaniu.png" alt="花牛苹果" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                    </div>
+                    <div class="table-item" id="scene-packaging-sim">
+                      <img src="./src/plasticbag.png" alt="塑料袋" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="channel-popup" id="channel-popup-sim" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; z-index: 10;">
+              <div class="phone-popup-container" style="z-index: 10;">
+                <img src="./src/phone.png" class="phone-frame" alt="手机框架" style="z-index: 10;">
+                <div class="phone-popup-content" style="z-index: 15;">
+                  <div class="popup-header">
+                    <h3>销售与营销设置</h3>
+                    <button class="close-btn">✕</button>
+                  </div>
+                  <div class="popup-body">
+                    <div class="option-group">
+                      <div class="option-group-title"><span class="og-ico">🏪</span> 销售渠道</div>
+                      <div class="game-cards" id="channel-chips-sim">
+                        <button class="game-card active" data-intro="线下渠道：基础销售方式，无额外成本"><span class="gc-icon">🏪</span><span class="gc-label">线下</span></button>
+                        <button class="game-card" data-intro="线上渠道：扩大销售范围，固定成本+50元"><span class="gc-icon">📱</span><span class="gc-label">线上</span></button>
+                        <button class="game-card" data-intro="直播渠道：高曝光度，固定成本+100元，销量加成+0.3"><span class="gc-icon">🎥</span><span class="gc-label">直播</span></button>
+                      </div>
+                    </div>
+                    <div class="option-group">
+                      <div class="option-group-title"><span class="og-ico">📢</span> 营销投入</div>
+                      <div class="game-cards" id="market-chips-sim">
+                        <button class="game-card active" data-intro="0级营销：成本0元，无额外投入，固定成本不变"><span class="gc-icon">📢</span><span class="gc-label">0</span></button>
+                        <button class="game-card" data-intro="1级营销：成本40元，固定成本+40元，销量加成+0.08，口碑+2/回合"><span class="gc-icon">📢</span><span class="gc-label">1</span></button>
+                        <button class="game-card" data-intro="2级营销：成本80元，固定成本+80元，销量加成+0.15，口碑+3/回合"><span class="gc-icon">📢</span><span class="gc-label">2</span></button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="popup-footer">
+                    <button class="sub-btn">提交并结算回合</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="rules-actions" style="margin-top: 12px;">
+        <button class="sub-btn" onclick="goto('start')">← 返回标题</button>
+        <button class="main-btn" onclick="goto('story')">已了解，进入剧情</button>
+      </div>
+    </section>
+
+    <section id="story" class="screen">
+      <div class="title-wood"><h1 style="font-size:24px;">故事背景</h1></div>
+      <div class="panel">
+        <div class="bubble small" data-typewrite="兔小果：果园丰收了，但运输和摊位费越来越高。">兔小果：果园丰收了，但运输和摊位费越来越高。</div>
+        <div class="bubble small" data-typewrite="松鼠：我们需要在不同市场里合理定价，既要卖出去，也要保证不亏！">松鼠：我们需要在不同市场里合理定价，既要卖出去，也要保证不亏！</div>
+        <div class="bubble small" data-typewrite="你的任务：通过三关经营挑战，理解一次函数在真实情境中的作用。">你的任务：通过三关经营挑战，理解一次函数在真实情境中的作用。</div>
+      </div>
+      <button class="sub-btn" onclick="goto('tutorial')">进入新手教学</button>
+    </section>
+
+    <section id="tutorial" class="screen">
+      <div class="title-wood"><h1 style="font-size:24px;">新手教学</h1></div>
+      <div class="panel">
+        <div class="bubble small">利润函数：<span class="mono">y = kx - b</span></div>
+        <div class="bubble small"><b>k</b> = 单价 - 单位成本（边际利润）</div>
+        <div class="bubble small"><b>b</b> = 固定成本（摊位、运输等）</div>
+        <div class="bubble small">盈亏平衡点：<span class="mono">x₀ = b / k</span>，实际至少卖 <span class="mono">ceil(x₀)</span> 单才不亏。</div>
+      </div>
+      <button class="sub-btn" onclick="startLevel(1)">开始 Level 1</button>
+    </section>
+
+    <section id="level" class="screen">
+      <div class="topbar">
+        <div id="level-title"></div>
+        <div id="round-title"></div>
+      </div>
+      <div class="progress"><i id="level-progress"></i></div>
+      <div class="level-layout">
+        <div class="chart-panel">
+          <div class="bubble small" id="event-text" data-typewrite=""></div>
+          <div class="twist-tag" id="twist-tag" style="display:none;"></div>
+          
+          <div class="chart-scale-container">
+            <div class="chart-section">
+              <div class="chart-head">
+                <span class="chart-head-title">🍎 利润曲线</span>
+                <span class="chart-head-sub" id="chart-formula">y = kx − b</span>
+              </div>
+              <div class="chart-canvas-wrap" id="chart-canvas-wrap">
+                <canvas id="chart" width="400" height="240"></canvas>
+              </div>
+            </div>
+
+          </div>
+          <div class="kpi">
+            <div class="cell">k<span class="v" id="k-val">0</span></div>
+            <div class="cell">b<span class="v" id="b-val">0</span></div>
+            <div class="cell">x₀<span class="v" id="x0-val">0</span></div>
+            <div class="cell">销量 x<span class="v" id="x-val">0</span></div>
+            <div class="cell">利润 y<span class="v" id="y-val">0</span></div>
+            <div class="cell">口碑 r<span class="v" id="r-val">60</span></div>
+          </div>
+          
+          <div class="ledger-header">经营台账</div>
+          <div class="ledger-horizontal">
+            <div class="ledger-card">
+              <div class="ledger-label">预估收入</div>
+              <div class="ledger-value" id="ledger-revenue">0</div>
+            </div>
+            <div class="ledger-card">
+              <div class="ledger-label">变动成本</div>
+              <div class="ledger-value" id="ledger-variable">0</div>
+            </div>
+            <div class="ledger-card">
+              <div class="ledger-label">总成本</div>
+              <div class="ledger-value" id="ledger-total">0</div>
+            </div>
+          </div>
+        </div>
+        <div class="control-panel">
+
+          <div class="scene-container">
+            <div class="scene-background">
+              <img src="./src/vision.png" alt="物流传送带场景" class="scene-image">
+              <div class="sales-marketing-btn" onclick="openChannelPopup()">
+                <span class="sales-icon">📱</span>
+              </div>
+              <div class="scene-foreground">
+                <div class="table">
+                  <div class="table-item" id="scene-apple">
+                  </div>
+                  <div class="table-item" id="scene-packaging">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="panel">
+            <div class="tab-container">
+              <div class="tab-title active" onclick="switchTab('apple-tab')">
+                <span class="og-ico">🍎</span> 苹果种类
+              </div>
+              <div class="tab-title" onclick="switchTab('pack-tab')">
+                <span class="og-ico">📦</span> 包装策略
+              </div>
+            </div>
+            
+            <div class="tab-content" id="apple-tab">
+              <div class="game-cards" id="price-chips"></div>
+            </div>
+            <div class="tab-content" id="pack-tab" style="display: none;">
+              <div class="game-cards" id="pack-chips"></div>
+            </div>
+          </div>
+          
+
+          
+          <div class="channel-popup" id="channel-popup" style="display: none;">
+            <div class="phone-popup-container">
+              <img src="./src/phone.png" class="phone-frame" alt="手机框架">
+              <div class="phone-popup-content">
+                <div class="popup-header">
+                  <h3>销售与营销设置</h3>
+                  <button class="close-btn" onclick="closeChannelPopup()">✕</button>
+                </div>
+                <div class="popup-body">
+                  <div class="option-group">
+                    <div class="option-group-title"><span class="og-ico">🏪</span> 销售渠道</div>
+                    <div class="game-cards" id="channel-chips"></div>
+                  </div>
+                  <div class="option-group">
+                    <div class="option-group-title"><span class="og-ico">📢</span> 营销投入</div>
+                    <div class="game-cards" id="market-chips"></div>
+                  </div>
+                </div>
+                <div class="popup-footer">
+                  <button class="sub-btn" onclick="submitChannelSettings()">提交并结算回合</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="channel-popup" id="loss-popup" style="display: none;">
+            <div class="popup-content">
+              <div class="popup-header">
+                <h3>挑战失败</h3>
+              </div>
+              <div class="popup-body">
+                <p class="loss-message">连续3回合严重亏损，挑战失败。请调整经营策略，重新挑战。</p>
+              </div>
+              <div class="popup-footer">
+                <button class="sub-btn" onclick="closeLossPopup()">确定</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ai_comment" class="screen">
+      <div class="title-wood"><h1 style="font-size:24px;">AI 点评</h1></div>
+      <div class="panel">
+        <div class="bubble small">兔小果老师正在根据你的经营数据生成个性化点评...</div>
+        <div id="ai-content" class="ai-box"></div>
+      </div>
+      <button class="sub-btn" onclick="buildResult()">查看成绩单</button>
+    </section>
+
+    <section id="result" class="screen">
+      <div class="title-wood"><h1 style="font-size:24px;">挑战结果</h1></div>
+      <div class="result-grid">
+        <div class="card">数学理解<div class="v" id="score-math">0</div></div>
+        <div class="card">策略质量<div class="v" id="score-strategy">0</div></div>
+        <div class="card">收益表现<div class="v" id="score-profit">0</div></div>
+        <div class="card">总分等级<div class="v" id="score-total">0</div></div>
+      </div>
+      <div class="panel">
+        <div id="result-summary"></div>
+      </div>
+      <button class="main-btn" onclick="restart()">再挑战一次</button>
+    </section>
+  </div>
+  </div>
+
+  <script src="./src/js/config.js"></script>
+  <script src="./src/js/state.js"></script>
+  <script src="./src/js/audio.js"></script>
+  <script src="./src/js/chart.js"></script>
+  <script src="./src/js/ui.js"></script>
+  <script src="./src/js/game.js"></script>
+  <script src="./src/js/ai.js"></script>
+  <script src="./src/js/popup.js"></script>
+  <script src="./src/js/intro.js"></script>
+  <script src="./src/js/main.js"></script>
+</body>
+</html>
